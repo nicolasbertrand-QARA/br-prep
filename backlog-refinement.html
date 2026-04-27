@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Backlog refinement — QMS IA Act × SaMD</title>
+<link rel="preconnect" href="https://api.fontshare.com" />
+<link href="https://api.fontshare.com/v2/css?f[]=sentient@300,400,500,700&f[]=switzer@300,400,500,600,700&f[]=jetbrains-mono@400,500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: oklch(97.8% 0.008 84);
+    --paper-2: oklch(95.4% 0.012 84);
+    --rule: oklch(85% 0.012 70);
+    --rule-soft: oklch(91% 0.008 70);
+    --ink: oklch(22% 0.018 70);
+    --ink-2: oklch(38% 0.014 70);
+    --ink-3: oklch(54% 0.012 70);
+
+    --terra: oklch(48% 0.13 38);
+    --moss: oklch(46% 0.07 145);
+    --indigo: oklch(40% 0.09 250);
+    --plum: oklch(42% 0.09 340);
+    --ochre: oklch(58% 0.11 75);
+
+    --sans: "Switzer", system-ui, sans-serif;
+    --serif: "Sentient", "Iowan Old Style", Georgia, serif;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+
+    --col: min(72ch, 100%);
+    --gutter: clamp(1.25rem, 3vw, 2.5rem);
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-weight: 400;
+    font-size: 16.5px;
+    line-height: 1.6;
+    font-feature-settings: "ss01", "ss02", "kern", "liga";
+  }
+
+  /* ——— paper grain ——— */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.18 0 0 0 0 0.14 0 0 0 0 0.10 0 0 0 0.045 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    mix-blend-mode: multiply;
+    opacity: .55;
+    z-index: 0;
+  }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: clamp(2rem, 5vw, 4.5rem) var(--gutter) 6rem;
+  }
+
+  /* ——— masthead ——— */
+  .masthead {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 1.5rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--ink);
+    margin-bottom: 2.75rem;
+  }
+  .masthead .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    margin-bottom: 1.5rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .masthead .eyebrow span { display: inline-flex; align-items: center; gap: .4rem; }
+  .masthead .eyebrow span::before {
+    content: ""; width: 6px; height: 6px; background: var(--terra);
+    display: inline-block; border-radius: 50%;
+  }
+  .masthead h1 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(2.5rem, 6.5vw, 5.25rem);
+    line-height: .96;
+    letter-spacing: -0.025em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .masthead h1 em {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--terra);
+  }
+  .masthead .meta {
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.55;
+    color: var(--ink-2);
+    letter-spacing: .04em;
+  }
+  .masthead .meta b { color: var(--ink); font-weight: 500; }
+
+  /* ——— intro ——— */
+  .standfirst {
+    max-width: 60ch;
+    font-family: var(--serif);
+    font-size: clamp(1.15rem, 1.6vw, 1.4rem);
+    line-height: 1.45;
+    color: var(--ink);
+    margin: 0 0 3rem;
+    font-weight: 400;
+  }
+  .standfirst em { color: var(--terra); font-style: italic; }
+
+  /* ——— two-col with marginalia ——— */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4rem;
+  }
+  @media (min-width: 960px) {
+    .layout {
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 3.5rem;
+    }
+  }
+
+  /* ——— sticky ToC / margin ——— */
+  .toc {
+    position: relative;
+    align-self: start;
+  }
+  @media (min-width: 960px) {
+    .toc { position: sticky; top: 2rem; }
+  }
+  .toc-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 1rem;
+    border-top: 1px solid var(--ink);
+    padding-top: .6rem;
+  }
+  .toc ol {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    counter-reset: toc;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .toc ol li {
+    counter-increment: toc;
+    margin-bottom: .55rem;
+    padding-left: 1.6rem;
+    position: relative;
+    color: var(--ink-2);
+  }
+  .toc ol li::before {
+    content: counter(toc, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-3);
+    top: .25em;
+  }
+  .toc a { color: inherit; text-decoration: none; transition: color .2s; }
+  .toc a:hover { color: var(--terra); }
+
+  /* ——— sections ——— */
+  section {
+    margin-bottom: 4.5rem;
+    scroll-margin-top: 1.5rem;
+  }
+  .section-head {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1.25rem;
+    align-items: baseline;
+    margin-bottom: 1.5rem;
+    padding-bottom: .85rem;
+    border-bottom: 1px solid var(--ink);
+  }
+  .section-head .num {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .08em;
+    color: var(--ink-3);
+    padding-top: .5em;
+  }
+  .section-head h2 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(1.7rem, 3vw, 2.4rem);
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .section-head h2 em { font-style: italic; color: var(--terra); font-weight: 300; }
+  .section-head .lede {
+    grid-column: 2;
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    color: var(--ink-2);
+    margin-top: .5rem;
+    max-width: 60ch;
+  }
+
+  /* ——— ticket entries ——— */
+  .ticket {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 1.75rem 0 2rem;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  .ticket:last-of-type { border-bottom: none; }
+
+  @media (min-width: 740px) {
+    .ticket {
+      grid-template-columns: 11rem minmax(0, 1fr);
+      gap: 2rem;
+    }
+  }
+
+  .ticket .head {
+    display: flex;
+    flex-direction: column;
+    gap: .55rem;
+  }
+  .ticket .code {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .ticket .name {
+    font-family: var(--serif);
+    font-size: 1.55rem;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    font-weight: 400;
+  }
+  .ticket .name em { color: var(--terra); font-style: italic; }
+  .ticket .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+    margin-top: .35rem;
+  }
+  .badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .06em;
+    color: var(--ink-2);
+    padding: 3px 7px 2px;
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .badge[data-cat="STD"] { color: var(--moss); border-color: oklch(46% 0.07 145 / .35); }
+  .badge[data-cat="PRO"] { color: var(--indigo); border-color: oklch(40% 0.09 250 / .35); }
+  .badge[data-cat="NEW"] { color: var(--terra); border-color: oklch(48% 0.13 38 / .35); }
+  .badge[data-cat="UPLIFT"] { color: var(--ochre); border-color: oklch(58% 0.11 75 / .35); }
+  .badge[data-cat="OWNER"] { color: var(--plum); border-color: oklch(42% 0.09 340 / .35); }
+
+  .ticket .body { max-width: 64ch; }
+  .ticket p { margin: 0 0 .85rem; color: var(--ink); }
+  .ticket p.note {
+    font-family: var(--serif);
+    font-style: italic;
+    color: var(--ink-2);
+    font-size: .98rem;
+  }
+  .ticket .questions {
+    list-style: none;
+    padding: 0;
+    margin: .25rem 0 0;
+    counter-reset: q;
+  }
+  .ticket .questions li {
+    counter-increment: q;
+    padding: .55rem 0 .55rem 2.4rem;
+    position: relative;
+    border-top: 1px dashed var(--rule);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .ticket .questions li:first-child { border-top: 1px solid var(--ink); margin-top: .25rem; }
+  .ticket .questions li::before {
+    content: "Q" counter(q, decimal-leading-zero);
+    position: absolute;
+    left: 0; top: .65rem;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .08em;
+    color: var(--ink-3);
+  }
+  .ticket .questions li b {
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .ticket .questions li code {
+    font-family: var(--mono);
+    font-size: .82em;
+    color: var(--ink-2);
+    background: var(--paper-2);
+    padding: 1px 5px;
+    border-radius: 2px;
+  }
+
+  /* ——— pull-quote ——— */
+  .pull {
+    font-family: var(--serif);
+    font-size: clamp(1.4rem, 2.4vw, 1.95rem);
+    line-height: 1.25;
+    color: var(--ink);
+    max-width: 26ch;
+    margin: 3rem 0;
+    padding: 1.5rem 0 1.5rem 2rem;
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+    position: relative;
+  }
+  .pull em { color: var(--terra); font-style: italic; }
+  .pull .src {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-top: 1rem;
+  }
+
+  /* ——— delta block: backlog vs cartographie ——— */
+  .delta {
+    background: var(--paper-2);
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    margin-top: 1.5rem;
+  }
+  .delta-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+  .delta-head h3 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 1.45rem;
+    margin: 0;
+    line-height: 1.1;
+  }
+  .delta-head h3 em { color: var(--terra); font-style: italic; }
+  .delta-head .stat {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .1em;
+    color: var(--ink-3);
+    text-transform: uppercase;
+  }
+  .delta-head .stat b { color: var(--terra); font-weight: 500; }
+  .delta ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: .25rem;
+    border-top: 1px solid var(--ink);
+  }
+  .delta ul li {
+    display: grid;
+    grid-template-columns: 2.4rem 1fr auto;
+    gap: 1rem;
+    align-items: baseline;
+    padding: .65rem 0;
+    border-bottom: 1px solid var(--rule-soft);
+    font-size: .98rem;
+  }
+  .delta ul li .n {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .1em;
+    color: var(--ink-3);
+  }
+  .delta ul li .ref {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .06em;
+    color: var(--ink-2);
+    text-align: right;
+  }
+
+  /* ——— closing checklist ——— */
+  .checklist {
+    margin-top: 1rem;
+    display: grid;
+    gap: .15rem;
+  }
+  .checklist li {
+    list-style: none;
+    padding: .9rem 0 .9rem 2.5rem;
+    border-top: 1px solid var(--rule-soft);
+    position: relative;
+    font-family: var(--serif);
+    font-size: 1.08rem;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+  .checklist li:first-child { border-top: 1px solid var(--ink); }
+  .checklist li::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 1.15rem;
+    width: 14px; height: 14px;
+    border: 1.5px solid var(--ink);
+    border-radius: 1px;
+  }
+  .checklist li::after {
+    content: "";
+    position: absolute;
+    left: 4px; top: 1.45rem;
+    width: 7px; height: 7px;
+    background: var(--terra);
+    opacity: 0;
+    transition: opacity .15s;
+    border-radius: 1px;
+  }
+  .checklist li:hover { cursor: pointer; }
+  .checklist li:hover::after { opacity: 1; }
+  .checklist li b { font-family: var(--sans); font-weight: 600; }
+
+  /* ——— colophon ——— */
+  .colophon {
+    margin-top: 5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--ink);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: .04em;
+    color: var(--ink-3);
+    line-height: 1.6;
+  }
+  @media (min-width: 720px) {
+    .colophon { grid-template-columns: 1fr 1fr 1fr; }
+  }
+  .colophon b { color: var(--ink); font-weight: 500; display: block; letter-spacing: .12em; text-transform: uppercase; margin-bottom: .35rem; font-size: 10px; }
+  .colophon a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
+  /* ——— accents inline ——— */
+  .lede em, p em { font-style: italic; color: var(--ink); }
+  strong { font-weight: 600; }
+  a { color: var(--terra); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+
+  /* keyword tag */
+  .kw {
+    font-family: var(--mono);
+    font-size: .78em;
+    color: var(--ink-2);
+    background: var(--paper-2);
+    padding: 1px 5px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+
+  /* print */
+  @media print {
+    body::before { display: none; }
+    .toc { display: none; }
+    .layout { grid-template-columns: 1fr; }
+    .page { padding: 1.5rem; }
+    .ticket { break-inside: avoid; }
+    section { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <!-- ════════════ MASTHEAD ════════════ -->
+  <header class="masthead">
+    <div>
+      <div class="eyebrow">
+        <span>Obeya — QMS IA Act × SaMD</span>
+        <span>Sprint 0 / Backlog refinement</span>
+        <span>Document de travail</span>
+      </div>
+      <h1>Ce qu'il faut <em>verrouiller</em><br/>avant de rédiger.</h1>
+    </div>
+    <div class="meta">
+      <div><b>27 avril 2026</b></div>
+      <div>Préparation du refinement</div>
+      <div style="margin-top:.6rem;">Sources&nbsp;:</div>
+      <div>· Feature&nbsp;Kanban</div>
+      <div>· Cartographie&nbsp;VF</div>
+    </div>
+  </header>
+
+  <p class="standfirst">
+    Le backlog contient onze tickets — six&nbsp;<em>STD</em> et cinq&nbsp;<em>PRO</em> — destinés à des SOPs <em>opérationnelles</em>, pas à des reformulations de «&nbsp;shall&nbsp;». Ce document liste, par ticket, les questions à trancher en refinement pour que la rédaction démarre sans angle mort.
+  </p>
+
+  <div class="layout">
+
+    <!-- ════════════ TOC ════════════ -->
+    <aside class="toc" aria-label="Sommaire">
+      <div class="toc-label">Sommaire</div>
+      <ol>
+        <li><a href="#std">Standards (STD)</a></li>
+        <li><a href="#pro">Procédures (PRO)</a></li>
+        <li><a href="#delta">Δ&nbsp;Cartographie ↔ Backlog</a></li>
+        <li><a href="#cross">Questions transverses</a></li>
+        <li><a href="#dod">DoD de sortie de refinement</a></li>
+      </ol>
+    </aside>
+
+    <!-- ════════════ MAIN ════════════ -->
+    <article>
+
+      <!-- ════════════ STD ════════════ -->
+      <section id="std">
+        <header class="section-head">
+          <div class="num">§01</div>
+          <h2>Standards <em>(STD)</em></h2>
+          <p class="lede">Six livrables «&nbsp;<em>standard</em>&nbsp;» — DoD inclut une validation par un expert lean. Avant tout, lever l'ambiguïté&nbsp;: un STD est un mode opératoire technique partagé, pas une procédure signée.</p>
+        </header>
+
+        <!-- STD 1 -->
+        <article class="ticket">
+          <header class="head">
+            <div class="code">STD · 01</div>
+            <div class="name">Gouvernance &amp; <em>sprint&nbsp;0</em></div>
+            <div class="badges">
+              <span class="badge" data-cat="STD">Lean expert</span>
+              <span class="badge" data-cat="OWNER">Expert métier&nbsp;?</span>
+            </div>
+          </header>
+          <div class="body">
+            <p>Premier livrable activé sur tout nouveau client. Conditionne la suite de la chaîne&nbsp;: classification, intended use, stratégie réglementaire.</p>
+            <ol class="questions">
+              <li><b>Périmètre des activités sprint&nbsp;0</b> — kickoff, intended use, classification (DM + IA Act), IFU draft, plan de RM&nbsp;: lesquelles obligatoires&nbsp;?</li>
+              <li><b>Gates de sortie</b> — quels artefacts <em>doivent</em> exister avant d'enchaîner sur le sprint 1&nbsp;? (sans cela le standard ne tient pas dans le temps)</li>
+              <li><b>Variantes</b> — un seul sprint 0 pour SaMD pur, SaMD&nbsp;+&nbsp;IA, IA hors&nbsp;DM&nbsp;? Ou trois recettes&nbsp;?</li>
+              <li><b>Lien avec PRO-035</b> — création/maintenance du QMS client&nbsp;: qui fait quoi&nbsp;?</li>
+            </ol>
+          </div>
+        </article>
+
+        <!-- STD 2 -->
+        <article class="ticket">
+          <header class="head">
+            <div class="code">STD · 02</div>
+            <div class="name">Cycle de vie <em>SaMD</em></div>
+            <div class="badges">
+              <span class="badge" data-cat="STD">Lean expert</span>
+              <span class="badge" data-cat="OWNER">Xavier</span>
+            </div>
+          </header>
+          <div class="body">
+            <p class="note">Solliciter Xavier — il a contribué à la rédaction.</p>
+            <ol class="questions">
+              <li><b>Modèle de référence</b> — V-model, agile mappé IEC&nbsp;62304, ou hybride&nbsp;? Sans cette décision, le «&nbsp;shall&nbsp;» de 62304 §5 reste inopérationnel.</li>
+              <li><b>Déclinaison par classe&nbsp;A/B/C</b> — quels artefacts obligatoires par niveau&nbsp;? Tableau de couverture exigible.</li>
+              <li><b>Frontière avec STD&nbsp;Cycle&nbsp;SIA</b> — où s'arrête l'un, où commence l'autre quand le produit est <em>aussi</em> un SIA haut risque&nbsp;?</li>
+              <li><b>Mapping aux phases Theodo</b> — sprint&nbsp;0, build, vérification, release&nbsp;: quel rattachement&nbsp;?</li>
+            </ol>
+          </div>
+        </article>
+
+        <!-- STD 3 -->
+        <article class="ticket">
+          <header class="head">
+            <div class="code">STD · 03</div>
+            <div class="name">Cycle de vie du <em>système d'IA</em></div>
+            <div class="badges">
+              <span class="badge" data-cat="STD">Lean expert</span>
+              <span class="badge" data-cat="NEW">Net-nouveau</span>
+              <span class="badge" data-cat="OWNER">Expert IA&nbsp;?</span>
+            </div>
+          </header>
+          <div class="body">
+            <ol class="questions">
+              <li><b>Référentiel</b> — ISO/IEC&nbsp;5338 + prEN&nbsp;18286&nbsp;§6 retenus&nbsp;? Mapping explicite à fournir.</li>
+              <li><b>Étapes data lifecycle</b> — acquisition, curation, training, validation, déploiement, monitoring, déclencheurs de re-training. Liste fermée à arrêter.</li>
+              <li><b>Cas DM + SIA HR</b> — un seul plan de cycle de vie ou deux&nbsp;? Implication sur la doc tech (Annexe&nbsp;IV IA Act vs Annexe&nbsp;II MDR).</li>
+              <li><b>Critères de version&nbsp;SIA</b> — qu'est-ce qui constitue une «&nbsp;modification substantielle&nbsp;» au sens Art.&nbsp;43.4 / Art.&nbsp;3(23)&nbsp;? Pivot pour le change&nbsp;control.</li>
+            </ol>
+          </div>
+        </article>
+
+        <!-- STD 4 -->
+        <article class="ticket">
+          <header class="head">
+            <div class="code">STD · 04</div>
+            <div class="name">Design <em>inputs</em></div>
+            <div class="badges">
+              <span class="badge" data-cat="STD">Lean expert</span>
+            </div>
+          </header>
+          <div class="body">
+            <ol class="questions">
+              <li><b>Taxonomie</b> — user&nbsp;needs, intended use, contraintes IFU, exigences réglementaires, cybersécurité, usability, exigences IA (data per Art.&nbsp;10), risk controls. La liste est-elle close&nbsp;?</li>
+              <li><b>Format de traçabilité</b> — quelle base Notion fait foi&nbsp;? Lien vers RM, vérification, validation à expliciter dès l'input.</li>
+              <li><b>Granularité d'écriture</b> — un input = une exigence atomique, ou regroupements autorisés&nbsp;?</li>
+            </ol>
+          </div>
+        </article>
+
+        <!-- STD 5 -->
+        <article class="ticket">
+          <header class="head">
+            <div class="code">STD · 05</div>
+            <div class="name">Conception &amp; <em>développement</em></div>
+            <div class="badges">
+              <span class="badge" data-cat="STD">Lean expert</span>
+            </div>
+          </header>
+          <div class="body">
+            <ol class="questions">
+              <li><b>Granularité du sous-process</b> — où s'arrête conception &amp; dev, où commence vérification (STD&nbsp;06)&nbsp;? Frontière à dessiner avant rédaction.</li>
+              <li><b>Étapes spécifiques IA</b> — model card, datasheet, protocoles d'entraînement et d'évaluation (Art.&nbsp;11 + Annexe&nbsp;IV)&nbsp;: traités ici ou dans STD&nbsp;Cycle&nbsp;SIA&nbsp;?</li>
+              <li><b>Configuration management</b> — versioning du modèle vs du code&nbsp;: même règle ou règles distinctes&nbsp;?</li>
+            </ol>
+          </div>
+        </article>
+
+        <!-- STD 6 -->
+        <article class="ticket">
+          <header class="head">
+            <div class="code">STD · 06</div>
+            <div class="name"><em>Vérification</em></div>
+            <div class="badges">
+              <span class="badge" data-cat="STD">Lean expert</span>
+            </div>
+          </header>
+          <div class="body">
+            <ol class="questions">
+              <li><b>Vérif vs validation</b> — split 62304&nbsp;§5.6 vs §5.7 explicite. Beaucoup de SOP confondent encore les deux.</li>
+              <li><b>Couverture IA</b> — performance modèle, robustesse, biais, drift testing. Critères chiffrés ou qualitatifs&nbsp;?</li>
+              <li><b>Outillage</b> — quels tests vivent en CI repo, quels tests exigent un protocole formel signé&nbsp;? Implication sur la preuve.</li>
+            </ol>
+          </div>
+        </article>
+      </section>
+
+      <!-- ════════════ PULL ════════════ -->
+      <blockquote class="pull">
+        Une SOP doit être <em>opérationnelle</em>&nbsp;— qui&nbsp;/&nbsp;quoi&nbsp;/&nbsp;quand&nbsp;/&nbsp;comment — et non un copier-coller du «&nbsp;shall&nbsp;» de la norme.
+        <span class="src">Critère de qualité Theodo&nbsp;QARA</span>
+      </blockquote>
+
+      <!-- ════════════ PRO ════════════ -->
+      <section id="pro">
+        <header class="section-head">
+          <div class="num">§02</div>
+          <h2>Procédures <em>(PRO)</em></h2>
+          <p class="lede">Cinq tickets ciblent l'uplift de procédures existantes vers la version «&nbsp;VX&nbsp;». La VX doit être une version réelle (V08, V05…) — clarifier la baseline en refinement.</p>
+        </header>
+
+        <!-- PRO 1 -->
+        <article class="ticket">
+          <header class="head">
+            <div class="code">PRO · 001 · VX</div>
+            <div class="name">Document &amp; record <em>management</em></div>
+            <div class="badges">
+              <span class="badge" data-cat="UPLIFT">Uplift V08&nbsp;→&nbsp;V09&nbsp;?</span>
+              <span class="badge" data-cat="PRO">Bloque tout</span>
+            </div>
+          </header>
+          <div class="body">
+            <p>Critique en premier — bloque toutes les autres SOP qui s'y réfèrent.</p>
+            <ol class="questions">
+              <li><b>Numérotation</b> — codification spécifique pour les docs IA (model card, datasheet, FRIA, technical doc IA)&nbsp;? Préfixe dédié ou intégré&nbsp;?</li>
+              <li><b>Rétention des datasets et modèles</b> — Art.&nbsp;12 IA Act exige les <code>logs ≥ 6 mois</code>&nbsp;; durée pour datasets/checkpoints à arbitrer (souvent durée de vie produit + N).</li>
+              <li><b>Signature électronique</b> — solution retenue (Notion natif, DocuSign, autre)&nbsp;? Conformité 21 CFR Part&nbsp;11 si export US ultérieur.</li>
+              <li><b>Confidentialité IA</b> — les datasets entraînement contiennent-ils des DCP&nbsp;? Lien avec le DPO et la matrice de classification.</li>
+            </ol>
+          </div>
+        </article>
+
+        <!-- PRO 2 -->
+        <article class="ticket">
+          <header class="head">
+            <div class="code">PRO · 002 · VX</div>
+            <div class="name">Management <em>review</em></div>
+            <div class="badges">
+              <span class="badge" data-cat="UPLIFT">Uplift</span>
+            </div>
+          </header>
+          <div class="body">
+            <ol class="questions">
+              <li><b>Inputs IA Act à ajouter</b> — performance post-market du SIA, incidents graves (Art.&nbsp;73), modifications substantielles, conclusions FRIA. Liste exhaustive à figer.</li>
+              <li><b>Fréquence</b> — annuelle suffisante pour les SIA HR, ou cadence resserrée&nbsp;? Position du provider à arrêter.</li>
+              <li><b>Outputs</b> — décisions tracées où&nbsp;? Lien explicite vers CAPA, plan d'action, budget.</li>
+            </ol>
+          </div>
+        </article>
+
+        <!-- PRO 4 -->
+        <article class="ticket">
+          <header class="head">
+            <div class="code">PRO · 004 · VX</div>
+            <div class="name">Human <em>resources</em></div>
+            <div class="badges">
+              <span class="badge" data-cat="UPLIFT">Uplift V06&nbsp;→</span>
+            </div>
+          </header>
+          <div class="body">
+            <ol class="questions">
+              <li><b>AI literacy (Art.&nbsp;4 IA Act)</b> — qui doit être formé, contenu, fréquence, preuve. Couvre aussi déployeurs et sous-traitants.</li>
+              <li><b>Matrice de compétences</b> — qui peut endosser le rôle «&nbsp;supervision humaine&nbsp;» (Art.&nbsp;14)&nbsp;? Critères, évaluation, recyclage.</li>
+              <li><b>Sous-traitance</b> — clauses HR pour fournisseurs accédant à la donnée d'entraînement.</li>
+            </ol>
+          </div>
+        </article>
+
+        <!-- PRO 5 -->
+        <article class="ticket">
+          <header class="head">
+            <div class="code">PRO · 005 · VX</div>
+            <div class="name">À <em>confirmer</em></div>
+            <div class="badges">
+              <span class="badge" data-cat="OWNER">Périmètre flou</span>
+            </div>
+          </header>
+          <div class="body">
+            <p class="note">Le titre du ticket ne révèle pas le périmètre. Première question de refinement&nbsp;: à quelle PRO du QMS courant correspond le code 005 (Internal communication&nbsp;? Infrastructure&nbsp;?), et quelle est la baseline.</p>
+          </div>
+        </article>
+
+        <!-- PRO eval clinique -->
+        <article class="ticket">
+          <header class="head">
+            <div class="code">PRO · XX</div>
+            <div class="name">Évaluation <em>clinique</em></div>
+            <div class="badges">
+              <span class="badge" data-cat="NEW">Net-nouveau</span>
+              <span class="badge" data-cat="OWNER">Code à attribuer</span>
+            </div>
+          </header>
+          <div class="body">
+            <ol class="questions">
+              <li><b>Périmètre</b> — strictement éval clinique MDR, ou inclut aussi l'évaluation de performance IA (Art.&nbsp;15&nbsp;: accuracy, robustness)&nbsp;? Pivot fondamental.</li>
+              <li><b>Référentiels</b> — MDR Annexe&nbsp;XIV + MDCG&nbsp;2020-1 (clinical evaluation MDSW) + MDCG&nbsp;2020-6&nbsp;: tous applicables&nbsp;?</li>
+              <li><b>Frontière PMCF</b> — séparation avec post-market AI performance monitoring&nbsp;: deux processus, deux owners, ou intégrés&nbsp;?</li>
+              <li><b>Code PRO</b> — XX à figer (PRO-022&nbsp;? autre&nbsp;?) avant rédaction.</li>
+            </ol>
+          </div>
+        </article>
+      </section>
+
+      <!-- ════════════ DELTA ════════════ -->
+      <section id="delta">
+        <header class="section-head">
+          <div class="num">§03</div>
+          <h2>Δ — Cartographie <em>↔</em> Backlog</h2>
+          <p class="lede">La cartographie identifie sept procédures à créer ou à étendre&nbsp;; aucune n'apparaît nommément dans le backlog actuel. Soit elles sont absorbées par un STD existant, soit elles manquent.</p>
+        </header>
+
+        <div class="delta">
+          <div class="delta-head">
+            <h3>Procédures de la cartographie <em>absentes</em> du backlog</h3>
+            <div class="stat"><b>7</b> · à clarifier en refinement</div>
+          </div>
+          <ul>
+            <li><span class="n">01</span><span>Stratégie réglementaire&nbsp;IA</span><span class="ref">IA Act&nbsp;Art.&nbsp;6</span></li>
+            <li><span class="n">02</span><span>Communication avec les autorités &amp; ON</span><span class="ref">Art.&nbsp;73 &amp; chap.&nbsp;V</span></li>
+            <li><span class="n">03</span><span>Gouvernance IA / data / data&nbsp;protection</span><span class="ref">Art.&nbsp;10 + RGPD</span></li>
+            <li><span class="n">04</span><span>Documentation technique produit&nbsp;IA</span><span class="ref">Annexe&nbsp;IV</span></li>
+            <li><span class="n">05</span><span>Cybersécurité des SIA</span><span class="ref">Art.&nbsp;15</span></li>
+            <li><span class="n">06</span><span>Supervision humaine</span><span class="ref">Art.&nbsp;14</span></li>
+            <li><span class="n">07</span><span>Post-market surveillance&nbsp;IA</span><span class="ref">Art.&nbsp;72</span></li>
+          </ul>
+          <p style="margin:1.25rem 0 0; font-family: var(--serif); font-style: italic; color: var(--ink-2); font-size:.98rem;">Décision attendue&nbsp;: pour chaque ligne — créer un ticket dédié, l'absorber dans une PRO existante (ex.&nbsp;: PMS&nbsp;IA dans PRO-018), ou la sortir du périmètre sprint 0.</p>
+        </div>
+      </section>
+
+      <!-- ════════════ CROSS ════════════ -->
+      <section id="cross">
+        <header class="section-head">
+          <div class="num">§04</div>
+          <h2>Questions <em>transverses</em></h2>
+          <p class="lede">Décisions à arbitrer une fois pour toutes — sinon les rédacteurs trancheront chacun différemment.</p>
+        </header>
+
+        <article class="ticket">
+          <header class="head">
+            <div class="code">A</div>
+            <div class="name">STD vs <em>PRO</em></div>
+          </header>
+          <div class="body">
+            <p>L'architecture QMS distingue STD (mode opératoire lean, validation expert lean) et PRO (procédure contrôlée, signée, indexée). Sans définition arrêtée, les rédacteurs vont mélanger les templates.</p>
+            <ol class="questions">
+              <li><b>Critères discriminants</b> — un STD doit-il être signé&nbsp;? Audité&nbsp;? Versionné selon les mêmes règles qu'une PRO&nbsp;?</li>
+              <li><b>Rattachement</b> — chaque STD est-il référencé par <em>une et une seule</em> PRO chapeau, ou peut-il vivre seul&nbsp;?</li>
+            </ol>
+          </div>
+        </article>
+
+        <article class="ticket">
+          <header class="head">
+            <div class="code">B</div>
+            <div class="name">Versioning <em>VX</em></div>
+          </header>
+          <div class="body">
+            <ol class="questions">
+              <li>Pour chaque PRO «&nbsp;VX&nbsp;»&nbsp;: figer la baseline (version courante au QMS Theodo) et la cible (V&nbsp;suivante).</li>
+              <li>Stratégie&nbsp;: bump majeur si extension IA Act, mineur si simple ajustement&nbsp;? Politique unifiée.</li>
+            </ol>
+          </div>
+        </article>
+
+        <article class="ticket">
+          <header class="head">
+            <div class="code">C</div>
+            <div class="name">Owners métier <em>nommés</em></div>
+          </header>
+          <div class="body">
+            <p>Sur les onze tickets, un seul owner identifié (Xavier sur cycle SaMD). La DoD exige un expert métier nommé&nbsp;: c'est le bloqueur le plus fréquent en sprint review.</p>
+            <ol class="questions">
+              <li>Lister les dix experts manquants — interne Theodo et/ou client — avant de tirer les tickets en sprint.</li>
+              <li>Confirmer leur disponibilité (taux d'engagement attendu&nbsp;: 0,5 à 1&nbsp;j/semaine sur la durée de rédaction).</li>
+            </ol>
+          </div>
+        </article>
+
+        <article class="ticket">
+          <header class="head">
+            <div class="code">D</div>
+            <div class="name">Séquencement &amp; <em>blocages</em></div>
+          </header>
+          <div class="body">
+            <p>Utiliser les champs <code>Bloque</code> / <code>Bloqué&nbsp;par</code> du Kanban pour matérialiser l'ordre.</p>
+            <ol class="questions">
+              <li><b>Ordre proposé&nbsp;:</b> PRO-001 → STD&nbsp;Gouvernance → STD&nbsp;Cycle&nbsp;SaMD → STD&nbsp;Cycle&nbsp;SIA → STD&nbsp;Design&nbsp;inputs → STD&nbsp;Conception → STD&nbsp;Vérification → PRO-002&nbsp;/&nbsp;004&nbsp;/&nbsp;005 → Éval clinique.</li>
+              <li>Stratégie organisme notifié — module H+ ou G — à acter, car elle conditionne la profondeur attendue de la doc tech&nbsp;IA.</li>
+            </ol>
+          </div>
+        </article>
+
+        <article class="ticket">
+          <header class="head">
+            <div class="code">E</div>
+            <div class="name">Estimation <em>(JH)</em></div>
+          </header>
+          <div class="body">
+            <ol class="questions">
+              <li>Les SOPs RIA net-nouvelles (gouvernance, cybersécurité, supervision humaine) sont régulièrement sous-estimées — compter <b>5 à 8&nbsp;JH</b> chacune incluant relecture lean + expert métier.</li>
+              <li>Aligner JH et priorité — un «&nbsp;Haute&nbsp;» à 1&nbsp;JH est un signal d'incompréhension.</li>
+            </ol>
+          </div>
+        </article>
+      </section>
+
+      <!-- ════════════ DOD ════════════ -->
+      <section id="dod">
+        <header class="section-head">
+          <div class="num">§05</div>
+          <h2>DoD de <em>sortie de refinement</em></h2>
+          <p class="lede">Un ticket prêt à être tiré en sprint coche <em>tout</em> ce qui suit.</p>
+        </header>
+
+        <ul class="checklist">
+          <li><b>Périmètre</b> — produit (SaMD pur / SIA HR / les deux) et articles IA Act applicables identifiés.</li>
+          <li><b>Exigences</b> — clauses 13485 + sous-clauses prEN&nbsp;18286 + articles IA&nbsp;Act renseignés dans la cartographie.</li>
+          <li><b>Gap</b> — écart documenté entre le livrable existant et la cible.</li>
+          <li><b>Expert métier</b> — nommé, disponibilité confirmée.</li>
+          <li><b>Acteurs &amp; RACI</b> — provider / importer / deployer (IA Act) ou manufacturer (MDR) attribués.</li>
+          <li><b>Triggers, inputs, outputs</b> — événements déclencheurs, artefacts d'entrée et de sortie listés.</li>
+          <li><b>Outillage</b> — base Notion / template / formulaire de matérialisation identifié.</li>
+          <li><b>KPI &amp; critères d'acceptation</b> — comment mesurer la conformité opérationnelle.</li>
+          <li><b>Dépendances</b> — champs <code>Bloque</code> et <code>Bloqué&nbsp;par</code> renseignés.</li>
+          <li><b>Estimation JH</b> — réaliste, alignée à la priorité.</li>
+          <li><b>Type</b> — STD ou PRO arbitré, template correspondant désigné.</li>
+        </ul>
+      </section>
+
+    </article>
+  </div>
+
+  <!-- ════════════ COLOPHON ════════════ -->
+  <footer class="colophon">
+    <div>
+      <b>Document</b>
+      Préparation refinement<br/>
+      Sprint 0 — Obeya QMS&nbsp;IA&nbsp;Act<br/>
+      v.1 · 27&nbsp;avril&nbsp;2026
+    </div>
+    <div>
+      <b>Sources</b>
+      Feature&nbsp;Kanban<br/>
+      Cartographie&nbsp;des&nbsp;procédures&nbsp;impactées&nbsp;VF<br/>
+      QMS&nbsp;Theodo · PRO-001…035
+    </div>
+    <div>
+      <b>Référentiels cités</b>
+      EU&nbsp;MDR · ISO&nbsp;13485 · IEC&nbsp;62304<br/>
+      ISO&nbsp;14971 · IEC&nbsp;62366-1 · IEC&nbsp;82304-1<br/>
+      prEN&nbsp;18286 · IA&nbsp;Act (UE&nbsp;2024/1689) · MDCG
+    </div>
+  </footer>
+
+</main>
+</body>
+</html>
